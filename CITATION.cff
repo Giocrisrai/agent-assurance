@@ -11,6 +11,7 @@ authors:
     family-names: Godoy Bonillo
     orcid: "https://orcid.org/0000-0002-9749-3918"
 version: 0.2.2
+doi: 10.5281/zenodo.24698791
 repository-code: "https://github.com/Giocrisrai/agent-assurance"
 url: "https://pypi.org/project/llm-agent-assurance/"
 license: Apache-2.0
