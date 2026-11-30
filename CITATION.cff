@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "agent-assurance: security testing methodology and harness for LLM agents"
+abstract: >-
+  Methodology and test harness for assessing the security of LLM agents and
+  applications in production, mapped to the OWASP Top 10 for LLM Applications
+  and NIST AI RMF.
+authors:
+  - given-names: Giocrisrai
+    family-names: Godoy Bonillo
+    orcid: "https://orcid.org/0000-0002-9749-3918"
+version: 0.2.1
+repository-code: "https://github.com/Giocrisrai/agent-assurance"
+url: "https://pypi.org/project/llm-agent-assurance/"
+license: Apache-2.0
+keywords:
+  - LLM security
+  - OWASP LLM Top 10
+  - red teaming
+  - AI assurance
