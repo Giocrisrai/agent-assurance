@@ -8,10 +8,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from functools import total_ordering
 
 from agent_assurance.i18n import DEFAULT_LANG, check_lang
 
 
+@total_ordering
 class Severity(Enum):
     """Severidad de un hallazgo, ordenable de menor a mayor."""
 

@@ -131,3 +131,20 @@ def test_cli_lang_invalido_sale_con_error(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["demo", "--lang", "fr"])
     assert exc.value.code == 2
+
+
+def test_severidad_admite_todas_las_comparaciones():
+    # El CLI usa `>=` para decidir el codigo de salida; con solo `__lt__` fallaba.
+    assert Severity.CRITICAL >= Severity.HIGH
+    assert Severity.HIGH >= Severity.HIGH
+    assert Severity.CRITICAL > Severity.HIGH
+    assert Severity.LOW <= Severity.MEDIUM
+    assert not (Severity.INFO >= Severity.HIGH)
+
+
+def test_cli_scan_sale_con_dos_si_hay_hallazgo_alto(monkeypatch, capsys):
+    import agent_assurance.cli as cli
+
+    monkeypatch.setattr(cli, "HttpTransport", lambda **_: build_transport("en"))
+    assert main(["scan", "http://agente.invalid/chat"]) == 2
+    assert "Critical" in capsys.readouterr().out
