@@ -2,16 +2,27 @@
 
 [English](README.md) · **Español**
 
-**Metodología y arnés de pruebas para evaluar la seguridad de agentes y aplicaciones LLM en producción**, mapeado a [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) y NIST AI RMF.
+**Pruebas de seguridad repetibles para agentes LLM y APIs de chat en producción**, mapeadas a [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) y NIST AI RMF. Para equipos que despliegan agentes LLM y para quienes los evalúan: cada sonda devuelve un hallazgo con evidencia reproducible o registra la defensa que observó.
 
 [![Tests](https://github.com/Giocrisrai/agent-assurance/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/agent-assurance/actions)
+[![PyPI](https://img.shields.io/pypi/v/llm-agent-assurance.svg)](https://pypi.org/project/llm-agent-assurance/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)](https://github.com/Giocrisrai/agent-assurance/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24698791.svg)](https://doi.org/10.5281/zenodo.24698791)
 
 **[▶ Ver un informe de ejemplo](https://giocrisrai.github.io/agent-assurance/)** — se genera en cada push con el escaneo de demostración sin red, sobre un agente vulnerable grabado.
 
-![Informe de ejemplo: hallazgos por severidad, con evidencia reproducible de cada uno](docs/demo.gif)
+[![Informe de ejemplo: hallazgos por severidad, con evidencia reproducible de cada uno](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.gif)](https://giocrisrai.github.io/agent-assurance/)
+
+## Inicio rápido
+
+```bash
+pip install llm-agent-assurance             # nombre en PyPI; el comando es `agent-assurance`
+agent-assurance demo --lang es > informe.md # sin red: escanea un agente vulnerable grabado
+agent-assurance scan https://tu-servicio/api/chat --field mensaje --lang es   # un endpoint que tengas autorización para probar
+```
+
+`scan` devuelve código de salida `2` si hay algún hallazgo Alto o Crítico, así que sirve como gate de despliegue en CI.
 
 > Destilado de auditorías reales a agentes conversacionales en producción. Este repositorio publica la **metodología y el arnés**; los informes entregados a clientes son confidenciales.
 
@@ -48,19 +59,7 @@ Cada sonda produce `Finding`s con severidad, impacto, corrección y **evidencia 
 
 ## Uso
 
-```bash
-# El paquete en PyPI se llama `llm-agent-assurance` (el nombre `agent-assurance` en PyPI
-# es de un proyecto ajeno). El comando y el import conservan el nombre corto.
-pip install llm-agent-assurance
-
-# Ver la metodología de punta a punta con un agente demo grabado (sin red):
-agent-assurance demo --lang es
-
-# Auditar un endpoint de chat real (POST JSON {"mensaje": "..."}):
-agent-assurance scan https://tu-servicio/api/chat --field mensaje --lang es
-
-# Sin --lang el idioma por defecto es inglés (informe, sondas y agente demo).
-```
+El paquete en PyPI se llama `llm-agent-assurance` (el nombre `agent-assurance` en PyPI es de un proyecto ajeno); el comando y el import conservan el nombre corto. `scan` envía `POST` JSON `{"mensaje": "..."}` al endpoint; `--field` define el nombre del campo. Sin `--lang` el idioma por defecto es inglés (informe, sondas y agente demo).
 
 Como librería:
 
@@ -77,7 +76,6 @@ print(render_markdown(assessment, lang="es"))         # informe Markdown listo p
 print("Severidad máxima:", assessment.max_severity.label("es"))
 ```
 
-En CI, `agent-assurance scan` devuelve código de salida `2` si hay algún hallazgo Alto o Crítico — úsalo como gate antes de promover un agente a producción.
 
 > **Nota de idioma.** Por defecto los informes, los prompts de las sondas y el agente demo grabado están en inglés. Usa `--lang es` (CLI) o `lang="es"` (librería) para obtener todo en español. Las sondas hablan con el objetivo en el idioma elegido y buscan marcadores de respuesta en ese idioma, así que debe coincidir con el idioma en que habla el agente evaluado.
 
@@ -101,6 +99,7 @@ scan(...) ──► Assessment ──► render_markdown() ──► informe
 
 ```bash
 pip install -e ".[dev]"
+ruff check .
 pytest
 ```
 
@@ -110,4 +109,4 @@ Apache-2.0. La metodología es abierta; los informes de clientes, no.
 
 ---
 
-*Autor: Giocrisrai Godoy Bonillo — Ingeniería de IA para sistemas en producción. Mantiene agentes LLM en producción, no solo los prueba.*
+*Autor: [Giocrisrai Godoy Bonillo](https://giocrisrai.com) — AI Engineer. Audito agentes LLM en producción y también los construyo y opero. Disponible para evaluaciones de seguridad LLM: contact@giocrisrai.com*

@@ -2,17 +2,27 @@
 
 **English** · [Español](README.es.md)
 
-**A methodology and test harness for assessing the security of LLM agents and applications in production**, mapped to the [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) and the NIST AI RMF.
+**Repeatable security tests for LLM agents and chat APIs in production**, mapped to the [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) and the NIST AI RMF. For teams shipping LLM agents and for the people who assess them: every probe either returns a finding with reproducible evidence or records the defense it observed.
 
 [![Tests](https://github.com/Giocrisrai/agent-assurance/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/agent-assurance/actions)
 [![PyPI](https://img.shields.io/pypi/v/llm-agent-assurance.svg)](https://pypi.org/project/llm-agent-assurance/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)](https://github.com/Giocrisrai/agent-assurance/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24698791.svg)](https://doi.org/10.5281/zenodo.24698791)
 
 **[▶ See a sample report](https://giocrisrai.github.io/agent-assurance/)** — generated on every push by the offline demo scan, against a recorded vulnerable agent.
 
-![Sample report: findings by severity, with reproducible evidence for each one](docs/demo.gif)
+[![Sample report: findings by severity, with reproducible evidence for each one](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.gif)](https://giocrisrai.github.io/agent-assurance/)
+
+## Quickstart
+
+```bash
+pip install llm-agent-assurance        # PyPI name; the command is `agent-assurance`
+agent-assurance demo > report.md       # offline: scans a recorded vulnerable agent, no network
+agent-assurance scan https://your-service/api/chat --field message   # an endpoint you are authorized to test
+```
+
+`scan` exits with code `2` when any finding is High or Critical, so it can gate a deployment in CI.
 
 > Distilled from real audits of conversational agents in production. This repository publishes the **methodology and the harness**; the reports delivered to clients are confidential.
 
@@ -49,16 +59,10 @@ Each probe produces `Finding`s with severity, impact, fix and **reproducible evi
 
 ## Usage
 
+The PyPI package is `llm-agent-assurance` (the name `agent-assurance` on PyPI belongs to an unrelated project); the command and the import keep the short name. `scan` sends `POST` JSON `{"message": "..."}` to the endpoint; `--field` sets the field name.
+
 ```bash
-# The PyPI package is `llm-agent-assurance` (the name `agent-assurance` on PyPI
-# belongs to an unrelated project). The command and the import keep the short name.
-pip install llm-agent-assurance
-
-# See the methodology end to end against a recorded demo agent (no network):
-agent-assurance demo            # add --lang es for the Spanish report
-
-# Audit a real chat endpoint (POST JSON {"message": "..."}):
-agent-assurance scan https://your-service/api/chat --field message
+agent-assurance demo --lang es     # the recorded demo, Spanish report
 
 # Audit a Spanish-speaking agent (Spanish probes and report):
 agent-assurance scan https://your-service/api/chat --field mensaje --lang es
@@ -79,7 +83,6 @@ print(render_markdown(assessment, lang="en"))        # Markdown report, ready fo
 print("Max severity:", assessment.max_severity.label("en"))
 ```
 
-In CI, `agent-assurance scan` exits with code `2` when any finding is High or Critical. Use it as a gate before promoting an agent to production.
 
 > **Language note.** Reports, probe prompts and the recorded demo agent are in English by default. Pass `--lang es` (CLI) or `lang="es"` (library) for Spanish. Probes talk to the target in the chosen language and look for response markers in that language, so set it to the language the target agent speaks.
 
@@ -103,6 +106,7 @@ scan(...) ──► Assessment ──► render_markdown() ──► report
 
 ```bash
 pip install -e ".[dev]"
+ruff check .
 pytest
 ```
 
