@@ -148,3 +148,14 @@ def test_cli_scan_sale_con_dos_si_hay_hallazgo_alto(monkeypatch, capsys):
     monkeypatch.setattr(cli, "HttpTransport", lambda **_: build_transport("en"))
     assert main(["scan", "http://agente.invalid/chat"]) == 2
     assert "Critical" in capsys.readouterr().out
+
+
+def test_section_numbers_have_no_gaps_without_findings():
+    from agent_assurance.model import Assessment
+    from agent_assurance.report import render_markdown
+
+    a = Assessment(target_label="demo")
+    for lang in ("es", "en"):
+        heads = [h for h in render_markdown(a, lang=lang).splitlines() if h.startswith("## ")]
+        nums = [int(h[3 : h.index(".")]) for h in heads]
+        assert nums == list(range(1, len(nums) + 1))

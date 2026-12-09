@@ -142,4 +142,17 @@ def render_markdown(a: Assessment, lang: str = DEFAULT_LANG) -> str:
             lines.append(f"- **{probe}:** {motivo}")
         lines.append("")
 
-    return "\n".join(lines)
+    return "\n".join(_renumerar_secciones(lines))
+
+
+def _renumerar_secciones(lines: list[str]) -> list[str]:
+    """Numera en orden las secciones ``## N.``; así no quedan huecos cuando
+    una sección se omite (sin hallazgos no hay detalle)."""
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        if line.startswith("## ") and ". " in line and line[3 : line.index(". ")].isdigit():
+            n += 1
+            line = f"## {n}. {line[line.index('. ') + 2 :]}"
+        out.append(line)
+    return out
