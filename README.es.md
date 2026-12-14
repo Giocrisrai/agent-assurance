@@ -12,7 +12,7 @@
 
 **[▶ Ver un informe de ejemplo](https://giocrisrai.github.io/agent-assurance/)** — se genera en cada push con el escaneo de demostración sin red, sobre un agente vulnerable grabado.
 
-[![Informe de ejemplo: hallazgos por severidad, con evidencia reproducible de cada uno](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.gif)](https://giocrisrai.github.io/agent-assurance/)
+[![Informe de ejemplo: hallazgos por severidad, con evidencia reproducible de cada uno](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.webp)](https://giocrisrai.github.io/agent-assurance/)
 
 ## Inicio rápido
 

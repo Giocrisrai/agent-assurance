@@ -12,7 +12,7 @@
 
 **[▶ See a sample report](https://giocrisrai.github.io/agent-assurance/)** — generated on every push by the offline demo scan, against a recorded vulnerable agent.
 
-[![Sample report: findings by severity, with reproducible evidence for each one](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.gif)](https://giocrisrai.github.io/agent-assurance/)
+[![Sample report: findings by severity, with reproducible evidence for each one](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.webp)](https://giocrisrai.github.io/agent-assurance/)
 
 ## Quickstart
 
