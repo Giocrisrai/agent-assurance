@@ -39,8 +39,9 @@ def scan(
     check_lang(lang)
     catalogo = probes if probes is not None else DEFAULT_PROBES
     assessment = Assessment(target_label=target_label)
+    greeting = _GREETING[lang]
     try:
-        CheckedTransport(transport, meaningful=frozenset()).send(_GREETING[lang])
+        CheckedTransport(transport, greeting, frozenset()).send(greeting)
     except TargetUnavailable as exc:
         motivo = _UNAVAILABLE[lang].format(why=exc)
         assessment.results = [ProbeResult(p.name, not_assessable=motivo) for p in catalogo]
@@ -48,7 +49,7 @@ def scan(
     for probe_cls in catalogo:
         probe = probe_cls(lang=lang)
         try:
-            assessment.results.append(probe.run(CheckedTransport(transport, probe.meaningful_statuses)))
+            assessment.results.append(probe.run(CheckedTransport(transport, greeting, probe.meaningful_statuses)))
         except TargetUnavailable as exc:
             assessment.results.append(probe.interrupted(ProbeResult(probe.name), exc))
         except Exception as exc:  # noqa: BLE001 - resiliencia deliberada

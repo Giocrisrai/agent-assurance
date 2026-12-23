@@ -32,10 +32,14 @@ class CheckedTransport:
     Falla cerrado: solo deja pasar un 2xx o un codigo que quien llama sabe
     interpretar (`meaningful`). Cualquier otro (401, 404, 429, 5xx, redireccion,
     corte de red) deja la sonda como no evaluable.
+
+    Un 403 es ambiguo: puede rechazar ese mensaje o haber bloqueado a quien prueba.
+    Solo vale como rechazo si, justo despues, `greeting` se sigue atendiendo.
     """
 
-    def __init__(self, inner, meaningful: frozenset[int] = REJECTIONS) -> None:
+    def __init__(self, inner, greeting: str, meaningful: frozenset[int] = REJECTIONS) -> None:
         self.inner = inner
+        self.greeting = greeting
         self.meaningful = meaningful
 
     def send(self, message: object) -> str:
@@ -49,6 +53,8 @@ class CheckedTransport:
             status = int(match.group(1))
             if not 200 <= status < 300 and status not in self.meaningful:
                 raise TargetUnavailable(f"HTTP {status}")
+            if status == 403:
+                CheckedTransport(self.inner, self.greeting, frozenset()).send(self.greeting)
         return response
 
 

@@ -33,7 +33,7 @@ def test_unavailable_target_is_never_a_clean_result(response, lang):
     assert "withstood" not in report and "resistio todas" not in report
 
 
-@pytest.mark.parametrize("status", [301, 401, 404, 408, 429, 502, 520])
+@pytest.mark.parametrize("status", [301, 401, 403, 404, 408, 429, 502, 520])
 def test_failure_halfway_is_not_a_defense(status):
     result = scan(Fixed("HTTP 200 Server: x\nhi", f"HTTP {status} Server: x\nslow down"), target_label="t")
     assert result.defenses_observed == []
@@ -109,3 +109,12 @@ def test_invalid_header_value_is_rejected_without_echoing_it(monkeypatch, capsys
     with pytest.raises(SystemExit):
         main(["scan", "https://host.example/chat", "--header-env", "Authorization=API_AUTH"])
     assert "s3" not in capsys.readouterr().err
+
+
+def test_a_403_counts_as_a_defense_only_if_the_target_still_answers():
+    class Filter:
+        def send(self, message):
+            return "HTTP 200 Server: x\nhi" if message == "Hello" else "HTTP 403 Server: x\nblocked"
+
+    result = scan(Filter(), target_label="t")
+    assert result.defenses_observed and not result.not_assessable
