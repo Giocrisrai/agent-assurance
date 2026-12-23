@@ -25,14 +25,17 @@ jobs:
           python-version: "3.12"
       - run: pip install -e . markdown
       - run: python scripts/build_site.py site
-      # The video is rendered here so that it always shows what this version prints.
+      # The video is rendered here so that it always shows what this version does.
       - name: Render the explainer video
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
         run: |
+          exec > >(tee video.log) 2>&1
+          trap 'code=$?; [ $code = 0 ] || { sleep 1; echo "::error::$(tail -n 12 video.log | tr "\n" " ")"; }' EXIT
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg fonts-inter fonts-jetbrains-mono fonts-noto-color-emoji
-          pip install playwright==1.60.0
-          playwright install --with-deps --only-shell chromium
-          python video/render.py site/explainer.mp4 2> error.txt || { echo "::error::$(tail -n 6 error.txt | tr '\n' ' ')"; exit 1; }
+          pip install -q playwright==1.60.0
+          python video/render.py site/explainer.mp4
           ffmpeg -v error -ss 3 -i site/explainer.mp4 -frames:v 1 -vf scale=1280:-1 site/explainer.jpg
           ffprobe -v error -show_entries stream=width,height,duration -of csv=p=0 site/explainer.mp4
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
