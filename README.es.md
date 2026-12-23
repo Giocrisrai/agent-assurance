@@ -14,6 +14,8 @@
 
 [![Informe de ejemplo: hallazgos por severidad, con evidencia reproducible de cada uno](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.webp)](https://giocrisrai.github.io/agent-assurance/)
 
+**[▶ Video de un minuto (en inglés)](https://giocrisrai.github.io/agent-assurance/explainer.mp4)**: qué revisa, cómo ejecutarlo y cómo leer el informe. Se genera en cada push desde [`video/`](video/), con la salida real de esta versión.
+
 ## Inicio rápido
 
 ```bash

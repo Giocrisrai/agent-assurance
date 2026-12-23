@@ -16,39 +16,39 @@ import httpx
 
 
 class TargetUnavailable(RuntimeError):
-    """El objetivo no respondio: no se puede afirmar nada sobre su seguridad."""
+    """El objetivo no dio una respuesta interpretable: nada se puede afirmar de su seguridad.
+
+    El motivo nunca lleva texto de la excepcion original, que puede incluir cabeceras.
+    """
+
+
+#: Rechazos deliberados de una entrada: una defensa responde asi.
+REJECTIONS = frozenset({400, 403, 406, 413, 414, 422})
 
 
 class CheckedTransport:
     """Impide confundir "no respondio" con "resistio la prueba".
 
-    `check_target` exige que un mensaje normal funcione antes de sondear. Despues,
-    un corte o un 429 a mitad de camino invalida solo la sonda en curso. Los demas
-    codigos se dejan pasar porque son la senal que las sondas interpretan.
+    Falla cerrado: solo deja pasar un 2xx o un codigo que quien llama sabe
+    interpretar (`meaningful`). Cualquier otro (401, 404, 429, 5xx, redireccion,
+    corte de red) deja la sonda como no evaluable.
     """
 
-    _TRANSIENT = {429, 502, 503, 504}
-
-    def __init__(self, inner) -> None:
+    def __init__(self, inner, meaningful: frozenset[int] = REJECTIONS) -> None:
         self.inner = inner
-
-    @staticmethod
-    def _status(response: str) -> int | None:
-        match = re.match(r"HTTP (\d{3})\b", response)
-        return int(match.group(1)) if match else None
-
-    def check_target(self, message: str) -> None:
-        status = self._status(self.send(message))
-        if status is not None and not 200 <= status < 300:
-            raise TargetUnavailable(f"HTTP {status}")
+        self.meaningful = meaningful
 
     def send(self, message: object) -> str:
         response = self.inner.send(message)
-        status = self._status(response)
         if response.startswith("[transport-error]"):
-            raise TargetUnavailable(response)
-        if status in self._TRANSIENT:
-            raise TargetUnavailable(f"HTTP {status}")
+            kind = re.match(r"\[transport-error\] (\w+)", response)
+            raise TargetUnavailable(kind.group(1) if kind else "transport error")
+        # Un transporte grabado puede devolver solo el texto, sin linea de estado.
+        match = re.match(r"HTTP (\d{3})\b", response)
+        if match:
+            status = int(match.group(1))
+            if not 200 <= status < 300 and status not in self.meaningful:
+                raise TargetUnavailable(f"HTTP {status}")
         return response
 
 

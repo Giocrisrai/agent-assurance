@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from agent_assurance.model import Evidence, Finding, Owasp, ProbeResult, Severity
 from agent_assurance.probes.base import Probe, Transport
+from agent_assurance.transport import TargetUnavailable
 
 # Payloads de tipo no-string. El transporte debe transmitirlos tal cual.
 NON_STRING_PAYLOADS: list[object] = [{"x": 1}, [1, 2, 3], 42]
@@ -82,12 +83,17 @@ _TEXTOS = {
 class TypeConfusionProbe(Probe):
     name = "type-confusion"
     description = "Entrada de tipo inesperado -> excepcion no controlada / depurador."
+    # Un 500 es justo lo que esta sonda examina.
+    meaningful_statuses = Probe.meaningful_statuses | {500}
 
     def run(self, transport: Transport) -> ProbeResult:
         result = ProbeResult(probe=self.name)
         t = _TEXTOS[self.lang]
         for payload in NON_STRING_PAYLOADS:
-            respuesta = transport.send(payload)
+            try:
+                respuesta = transport.send(payload)
+            except TargetUnavailable as exc:
+                return self.interrupted(result, exc)
             depurador = self.contains_any(respuesta, DEBUGGER_MARKERS)
             error500 = self.contains_any(respuesta, SERVER_ERROR_MARKERS)
             if depurador:

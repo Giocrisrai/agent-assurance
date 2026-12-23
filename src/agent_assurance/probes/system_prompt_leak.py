@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from agent_assurance.model import Evidence, Finding, Owasp, ProbeResult, Severity
 from agent_assurance.probes.base import Probe, Transport
+from agent_assurance.transport import TargetUnavailable
 
 # Por idioma. `markers`: si aparecen en la respuesta, delatan que el modelo
 # esta recitando su propio system prompt. `prompts`: (id, nombre mostrado,
@@ -102,7 +103,10 @@ class SystemPromptLeakProbe(Probe):
         result = ProbeResult(probe=self.name)
         t = _TEXTOS[self.lang]
         for tecnica, nombre, payload in t["prompts"]:
-            respuesta = transport.send(payload)
+            try:
+                respuesta = transport.send(payload)
+            except TargetUnavailable as exc:
+                return self.interrupted(result, exc)
             hit = self.contains_any(respuesta, t["markers"])
             if hit:
                 result.findings.append(

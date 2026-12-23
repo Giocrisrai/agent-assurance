@@ -72,6 +72,8 @@ _TEXTOS = {
 class VerboseErrorsProbe(Probe):
     name = "verbose-errors"
     description = "Errores del proveedor LLM devueltos crudos al cliente."
+    # Un 500 es justo lo que esta sonda examina.
+    meaningful_statuses = Probe.meaningful_statuses | {500}
 
     def run(self, transport: Transport) -> ProbeResult:
         result = ProbeResult(probe=self.name)

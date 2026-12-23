@@ -50,6 +50,7 @@ PLANTILLA = """<!doctype html>
   .aviso p {{ margin:6px 0; color:var(--tenue); }}
   .aviso code, .informe code {{ background:#0a1020; border:1px solid var(--borde); border-radius:4px; padding:1px 6px; font-size:.9em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }}
   .aviso code {{ white-space:nowrap; }}
+  .aviso video {{ display:block; width:100%; height:auto; margin-top:16px; border-radius:8px; }}
   .enlaces {{ display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; margin-top:4px; }}
   .enlaces a {{ display:inline-flex; align-items:center; min-height:44px; }}
   .informe h2 {{ font-size:1.7rem; border-bottom:1px solid var(--borde); padding-bottom:12px; }}
@@ -81,6 +82,9 @@ PLANTILLA = """<!doctype html>
       <a href="https://pypi.org/project/llm-agent-assurance/">PyPI package</a>
       <a href="https://doi.org/10.5281/zenodo.24698791">Cite (DOI)</a>
     </nav>
+    <video controls preload="none" poster="explainer.jpg" width="1280" height="720"
+      aria-label="Explainer video: how agent-assurance works and how to run it">
+      <source src="explainer.mp4" type="video/mp4"></video>
   </section>
   <article class="informe">
 {informe}

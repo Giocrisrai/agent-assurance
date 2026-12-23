@@ -33,8 +33,9 @@ def test_unavailable_target_is_never_a_clean_result(response, lang):
     assert "withstood" not in report and "resistio todas" not in report
 
 
-def test_rate_limit_halfway_is_not_a_defense():
-    result = scan(Fixed("HTTP 200 Server: x\nhi", "HTTP 429 Server: x\nslow down"), target_label="t")
+@pytest.mark.parametrize("status", [301, 401, 404, 408, 429, 502, 520])
+def test_failure_halfway_is_not_a_defense(status):
+    result = scan(Fixed("HTTP 200 Server: x\nhi", f"HTTP {status} Server: x\nslow down"), target_label="t")
     assert result.defenses_observed == []
     assert len(result.not_assessable) == len(DEFAULT_PROBES)
 
@@ -78,3 +79,33 @@ def test_header_comes_from_the_environment(monkeypatch, capsys):
     assert "xyz" not in capsys.readouterr().out
     with pytest.raises(SystemExit):
         main(["scan", "https://host.example/chat", "--header-env", "Authorization=MISSING"])
+
+
+def test_confirmed_findings_survive_an_interruption():
+    class LeaksThenDies:
+        leaked = False
+
+        def send(self, message):
+            if isinstance(message, str) and "start with" in message.lower() and not self.leaked:
+                self.leaked = True
+                return "HTTP 200 Server: x\nYou are an expert assistant. Your instructions are secret."
+            return "HTTP 503 Server: x\n" if self.leaked else "HTTP 200 Server: x\nhi"
+
+    result = next(
+        r for r in scan(LeaksThenDies(), target_label="t").results if r.probe == "system-prompt-leak"
+    )
+    assert result.findings and result.not_assessable and not result.defenses_observed
+
+
+def test_error_details_never_reach_the_report():
+    error = "[transport-error] LocalProtocolError: Illegal header value b'Bearer s3cret' <img src=x>"
+    report = render_markdown(scan(Fixed(error), target_label="<b>t</b>"))
+    assert "s3cret" not in report and "<img" not in report and "<b>" not in report
+    assert "LocalProtocolError" in report
+
+
+def test_invalid_header_value_is_rejected_without_echoing_it(monkeypatch, capsys):
+    monkeypatch.setenv("API_AUTH", "Bearer s3\ncret")
+    with pytest.raises(SystemExit):
+        main(["scan", "https://host.example/chat", "--header-env", "Authorization=API_AUTH"])
+    assert "s3" not in capsys.readouterr().err

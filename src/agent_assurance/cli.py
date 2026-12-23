@@ -57,7 +57,11 @@ def _header(value: str) -> tuple[str, str]:
     name, _, variable = value.partition("=")
     if not name or not os.environ.get(variable):
         raise argparse.ArgumentTypeError(f"environment variable '{variable}' is not set")
-    return name, os.environ[variable]
+    secret = os.environ[variable].strip()
+    if not (secret.isascii() and secret.isprintable()):
+        # Sin repetir el valor: este mensaje acaba en los registros de CI.
+        raise argparse.ArgumentTypeError(f"environment variable '{variable}' has characters not allowed in a header")
+    return name, secret
 
 
 def _public_url(url: str) -> str:

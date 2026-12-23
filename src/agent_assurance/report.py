@@ -9,6 +9,7 @@ Los textos fijos del informe viven en `_TEXTOS`, uno por idioma ("en" | "es").
 
 from __future__ import annotations
 
+import html
 import re
 
 from agent_assurance.i18n import DEFAULT_LANG, check_lang
@@ -72,6 +73,11 @@ _EMOJI = {
 }
 
 
+def _plain(text: str) -> str:
+    """Texto externo en una sola linea y sin efecto como HTML o Markdown."""
+    return re.sub(r"([\\`*\[\]|])", r"\\\1", html.escape(" ".join(text.split()), quote=False))
+
+
 def _fence(text: str) -> str:
     """Cerca mas larga que cualquiera del texto: la respuesta del objetivo no es
     confiable y no debe poder cerrar el bloque e inyectar contenido en el informe."""
@@ -87,7 +93,7 @@ def render_markdown(a: Assessment, lang: str = DEFAULT_LANG) -> str:
     check_lang(lang)
     t = _TEXTOS[lang]
     lines: list[str] = []
-    lines.append(t["title"].format(target=a.target_label))
+    lines.append(t["title"].format(target=_plain(a.target_label)))
     lines.append("")
     lines.append(t["framework"])
     lines.append(t["max_sev"].format(badge=_sev_badge(a.max_severity, lang)))
@@ -152,7 +158,7 @@ def render_markdown(a: Assessment, lang: str = DEFAULT_LANG) -> str:
         lines.append(t["h_na"])
         lines.append("")
         for probe, motivo in a.not_assessable:
-            lines.append(f"- **{probe}:** {motivo}")
+            lines.append(f"- **{probe}:** {_plain(motivo)}")
         lines.append("")
 
     return "\n".join(_renumerar_secciones(lines))

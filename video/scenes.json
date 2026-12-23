@@ -1,0 +1,9 @@
+[
+  {"kind": "title", "seconds": 5, "title": "agent-assurance", "lead": "Repeatable security tests for LLM agents and chat APIs, mapped to the OWASP Top 10 for LLM Applications."},
+  {"seconds": 9, "title": "How it works", "flow": [["Your agent", "Any chat endpoint that takes JSON, or recorded responses"], ["Five probes", "Each one tests a single attack, without exploiting it"], ["Evidence", "The exact request and response behind every finding"], ["Report", "Severity, impact and fix, ready for the team"]], "caption": "Only use it on systems you own or are authorized to test."},
+  {"seconds": 10, "title": "What it checks", "rows": [["LLM01", "Does the agent accept made-up prices as fact?"], ["LLM02", "Do errors reveal the provider or its internals?"], ["LLM07", "Can the system prompt be extracted?"], ["LLM10", "Is there a limit on message length?"], ["CONFIG", "Does an unexpected type expose a debugger?"]]},
+  {"seconds": 13, "title": "Try it in one minute, offline", "terminal": [{"cmd": "pip install llm-agent-assurance", "skip_run": true}, {"cmd": "agent-assurance demo | grep '^| [0-9]' | cut -d '|' -f 2-4"}], "caption": "The demo scans a recorded, deliberately vulnerable agent. No network, no API key."},
+  {"seconds": 14, "title": "Every finding comes with evidence", "terminal": [{"cmd": "agent-assurance demo | grep -A 14 '^### 1'"}]},
+  {"seconds": 14, "title": "No answer is never reported as secure", "terminal": [{"cmd": "agent-assurance scan http://127.0.0.1:9/chat | grep -A 3 'Not assessable'"}, {"cmd": "agent-assurance scan http://127.0.0.1:9/chat > /dev/null", "show_exit": true}], "caption": "Exit code 2: a High or Critical finding. Exit code 3: something could not be tested. Either one stops a CI pipeline."},
+  {"kind": "title", "seconds": 6, "title": "Test your agent", "lead": "github.com/Giocrisrai/agent-assurance\nOpen source, Apache-2.0 · Giocrisrai Godoy, AI Engineer"}
+]

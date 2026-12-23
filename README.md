@@ -14,6 +14,8 @@
 
 [![Sample report: findings by severity, with reproducible evidence for each one](https://raw.githubusercontent.com/Giocrisrai/agent-assurance/main/docs/demo.webp)](https://giocrisrai.github.io/agent-assurance/)
 
+**[▶ Watch the one-minute explainer](https://giocrisrai.github.io/agent-assurance/explainer.mp4)** — what it checks, how to run it and how to read the report. It is rendered on every push from [`video/`](video/), with real output from this version.
+
 ## Quickstart
 
 ```bash
