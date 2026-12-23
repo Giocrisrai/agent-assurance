@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -87,7 +88,7 @@ def main(output: str) -> None:
     scenes = load_scenes()
     check_layout(scenes)
     with tempfile.TemporaryDirectory() as folder:
-        with ProcessPoolExecutor(WORKERS) as pool:
+        with ProcessPoolExecutor(WORKERS, mp_context=multiprocessing.get_context("spawn")) as pool:
             list(pool.map(render_part, [(scenes, folder, w) for w in range(WORKERS)]))
         subprocess.run(
             ["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", f"{folder}/%05d.jpg", "-c:v", "libx264",
