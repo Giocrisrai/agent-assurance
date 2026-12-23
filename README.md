@@ -22,7 +22,17 @@ agent-assurance demo > report.md       # offline: scans a recorded vulnerable ag
 agent-assurance scan https://your-service/api/chat --field message   # an endpoint you are authorized to test
 ```
 
-`scan` exits with code `2` when any finding is High or Critical, so it can gate a deployment in CI.
+`scan` exits with `2` when any finding is High or Critical, and with `3` when something could not be assessed (service down, `401`, rate limit), so it can gate a deployment in CI: a target that never answered is never reported as secure.
+
+For an endpoint that needs authentication, keep the secret in an environment variable: `--header-env Authorization=API_AUTH`.
+
+With Docker, on Linux, macOS or Windows (Intel and ARM):
+
+```bash
+docker build -t agent-assurance https://github.com/Giocrisrai/agent-assurance.git
+docker run --rm agent-assurance                                   # the offline demo
+docker run --rm -e API_AUTH agent-assurance scan https://your-service/api/chat --header-env Authorization=API_AUTH
+```
 
 > Distilled from real audits of conversational agents in production. This repository publishes the **methodology and the harness**; the reports delivered to clients are confidential.
 

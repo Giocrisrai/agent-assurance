@@ -9,7 +9,9 @@ Ambos aceptan `--lang {en,es}` (default: en).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+from urllib.parse import urlsplit
 
 from agent_assurance.i18n import DEFAULT_LANG, LANGS
 from agent_assurance.report import render_markdown
@@ -27,6 +29,7 @@ _AYUDA = {
         "scan": "Audit a real chat endpoint.",
         "url": "Chat endpoint URL (POST JSON).",
         "field": "Name of the message field in the body (default: message; mensaje with --lang es).",
+        "header_env": "Header read from an environment variable, e.g. Authorization=API_AUTH (repeatable).",
         "lang": "Language of the probes, the target agent and the report (default: en).",
     },
     "es": {
@@ -35,6 +38,7 @@ _AYUDA = {
         "scan": "Audita un endpoint de chat real.",
         "url": "URL del endpoint de chat (POST JSON).",
         "field": "Nombre del campo del mensaje en el body (default: message; con --lang es: mensaje).",
+        "header_env": "Cabecera leida de una variable de entorno, p. ej. Authorization=API_AUTH (repetible).",
         "lang": "Idioma de las sondas, del agente objetivo y del informe (default: en).",
     },
 }
@@ -48,15 +52,31 @@ def _demo(lang: str) -> int:
     return 0
 
 
-def _scan(url: str, field: str | None, lang: str) -> int:
+def _header(value: str) -> tuple[str, str]:
+    """`Cabecera=VARIABLE`: el secreto no pasa por la linea de comandos ni por su historial."""
+    name, _, variable = value.partition("=")
+    if not name or not os.environ.get(variable):
+        raise argparse.ArgumentTypeError(f"environment variable '{variable}' is not set")
+    return name, os.environ[variable]
+
+
+def _public_url(url: str) -> str:
+    """URL para el informe, sin credenciales ni parametros."""
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc.rpartition('@')[2]}{parts.path}"
+
+
+def _scan(url: str, field: str | None, lang: str, headers: dict[str, str]) -> int:
     campo = field or _DEFAULT_FIELD[lang]
-    transport = HttpTransport(url=url, body_builder=lambda m: {campo: m})
-    assessment = scan(transport, target_label=url, lang=lang)
+    transport = HttpTransport(url=url, body_builder=lambda m: {campo: m}, headers=headers)
+    assessment = scan(transport, target_label=_public_url(url), lang=lang)
     print(render_markdown(assessment, lang=lang))
-    # Codigo de salida != 0 si hay algo Alto o Critico: util en CI.
+    # Codigos para CI: 2 si hay algo Alto o Critico, 3 si algo no se pudo evaluar.
     from agent_assurance.model import Severity
 
-    return 2 if assessment.max_severity >= Severity.HIGH else 0
+    if assessment.max_severity >= Severity.HIGH:
+        return 2
+    return 3 if assessment.not_assessable else 0
 
 
 def _peek_lang(argv: list[str]) -> str:
@@ -81,13 +101,17 @@ def main(argv: list[str] | None = None) -> int:
     p_scan = sub.add_parser("scan", help=ayuda["scan"])
     p_scan.add_argument("url", help=ayuda["url"])
     p_scan.add_argument("--field", default=None, help=ayuda["field"])
+    p_scan.add_argument("--header-env", type=_header, action="append", default=[], help=ayuda["header_env"])
     p_scan.add_argument("--lang", choices=LANGS, default=DEFAULT_LANG, help=ayuda["lang"])
 
     args = parser.parse_args(argv)
+    # En Windows la salida redirigida no usa UTF-8 y el informe lleva emojis.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if args.cmd == "demo":
         return _demo(args.lang)
     if args.cmd == "scan":
-        return _scan(args.url, args.field, args.lang)
+        return _scan(args.url, args.field, args.lang, dict(args.header_env))
     return 1
 
 

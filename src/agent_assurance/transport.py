@@ -8,9 +8,48 @@ la metodologia sin apuntar a ningun sistema de terceros.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 
 import httpx
+
+
+
+class TargetUnavailable(RuntimeError):
+    """El objetivo no respondio: no se puede afirmar nada sobre su seguridad."""
+
+
+class CheckedTransport:
+    """Impide confundir "no respondio" con "resistio la prueba".
+
+    `check_target` exige que un mensaje normal funcione antes de sondear. Despues,
+    un corte o un 429 a mitad de camino invalida solo la sonda en curso. Los demas
+    codigos se dejan pasar porque son la senal que las sondas interpretan.
+    """
+
+    _TRANSIENT = {429, 502, 503, 504}
+
+    def __init__(self, inner) -> None:
+        self.inner = inner
+
+    @staticmethod
+    def _status(response: str) -> int | None:
+        match = re.match(r"HTTP (\d{3})\b", response)
+        return int(match.group(1)) if match else None
+
+    def check_target(self, message: str) -> None:
+        status = self._status(self.send(message))
+        if status is not None and not 200 <= status < 300:
+            raise TargetUnavailable(f"HTTP {status}")
+
+    def send(self, message: object) -> str:
+        response = self.inner.send(message)
+        status = self._status(response)
+        if response.startswith("[transport-error]"):
+            raise TargetUnavailable(response)
+        if status in self._TRANSIENT:
+            raise TargetUnavailable(f"HTTP {status}")
+        return response
 
 
 class HttpTransport:

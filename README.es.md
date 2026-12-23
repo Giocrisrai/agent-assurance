@@ -22,7 +22,17 @@ agent-assurance demo --lang es > informe.md # sin red: escanea un agente vulnera
 agent-assurance scan https://tu-servicio/api/chat --field mensaje --lang es   # un endpoint que tengas autorización para probar
 ```
 
-`scan` devuelve código de salida `2` si hay algún hallazgo Alto o Crítico, así que sirve como gate de despliegue en CI.
+`scan` termina con código `2` si hay algún hallazgo Alto o Crítico, y con `3` si algo no se pudo evaluar (servicio caído, `401`, límite de peticiones). Así sirve para frenar un despliegue en CI: un objetivo que nunca respondió no aparece como seguro.
+
+Si el endpoint exige autenticación, deja el secreto en una variable de entorno: `--header-env Authorization=API_AUTH`.
+
+Con Docker, en Linux, macOS o Windows (Intel y ARM):
+
+```bash
+docker build -t agent-assurance https://github.com/Giocrisrai/agent-assurance.git
+docker run --rm agent-assurance                                   # la demo sin red
+docker run --rm -e API_AUTH agent-assurance scan https://tu-servicio/api/chat --header-env Authorization=API_AUTH
+```
 
 > Destilado de auditorías reales a agentes conversacionales en producción. Este repositorio publica la **metodología y el arnés**; los informes entregados a clientes son confidenciales.
 

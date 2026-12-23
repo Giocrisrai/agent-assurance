@@ -9,6 +9,8 @@ Los textos fijos del informe viven en `_TEXTOS`, uno por idioma ("en" | "es").
 
 from __future__ import annotations
 
+import re
+
 from agent_assurance.i18n import DEFAULT_LANG, check_lang
 from agent_assurance.model import Assessment, Severity
 
@@ -26,6 +28,7 @@ _TEXTOS = {
         "h_summary": "## 1. Resumen de hallazgos",
         "th": ["#", "Hallazgo", "Severidad", "Categoria"],
         "no_findings": "_Sin hallazgos: el objetivo resistio todas las sondas ejecutadas._",
+        "not_tested": "_Sin hallazgos en lo evaluado, pero hubo sondas no evaluables: no es un resultado limpio._",
         "h_detail": "## 2. Hallazgos detallados",
         "severity": "**Severidad:**",
         "impact": "**Impacto.**",
@@ -48,6 +51,7 @@ _TEXTOS = {
         "h_summary": "## 1. Findings summary",
         "th": ["#", "Finding", "Severity", "Category"],
         "no_findings": "_No findings: the target withstood every probe that was run._",
+        "not_tested": "_No findings in what was tested, but some probes could not be assessed: this is not a clean result._",
         "h_detail": "## 2. Detailed findings",
         "severity": "**Severity:**",
         "impact": "**Impact.**",
@@ -66,6 +70,13 @@ _EMOJI = {
     Severity.LOW: "⬜",
     Severity.INFO: "ℹ️",
 }
+
+
+def _fence(text: str) -> str:
+    """Cerca mas larga que cualquiera del texto: la respuesta del objetivo no es
+    confiable y no debe poder cerrar el bloque e inyectar contenido en el informe."""
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    return "`" * max(3, longest + 1)
 
 
 def _sev_badge(sev: Severity, lang: str = DEFAULT_LANG) -> str:
@@ -95,7 +106,8 @@ def render_markdown(a: Assessment, lang: str = DEFAULT_LANG) -> str:
                 f"| {i} | {f.title} | {_sev_badge(f.severity, lang)} | {f.owasp.label(lang)} |"
             )
     else:
-        lines.append(t["no_findings"])
+        # "Resistio todo" solo es cierto si todas las sondas se pudieron evaluar.
+        lines.append(t["not_tested"] if a.not_assessable else t["no_findings"])
     lines.append("")
 
     # --- detalle ---
@@ -116,12 +128,13 @@ def render_markdown(a: Assessment, lang: str = DEFAULT_LANG) -> str:
             lines.append(f"{t['fix']} {f.remediation}")
             lines.append("")
             for ev in f.evidence:
-                lines.append("```")
+                fence = _fence(ev.request + ev.response + ev.note)
+                lines.append(fence)
                 lines.append(f"-> {ev.request}")
                 lines.append(f"<- {ev.response}")
                 if ev.note:
                     lines.append(f"# {ev.note}")
-                lines.append("```")
+                lines.append(fence)
                 lines.append("")
 
     # --- defensas ---

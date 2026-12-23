@@ -3,7 +3,7 @@
 Enviar `mensaje` como objeto/array/numero en vez de string provoca que el
 backend ejecute operaciones de string sobre un tipo incorrecto -> HTTP 500 no
 controlado. En Flask con debug=True esto abre el depurador de Werkzeug (RCE
-potencial): es la causa raiz del hallazgo critico del informe Vulcanizadora.
+potencial): fue la causa raiz de un hallazgo critico en una auditoria real.
 """
 
 from __future__ import annotations
