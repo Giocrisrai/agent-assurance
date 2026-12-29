@@ -19,7 +19,8 @@
 ## Quickstart
 
 ```bash
-pip install llm-agent-assurance        # PyPI name; the command is `agent-assurance`
+pip install git+https://github.com/Giocrisrai/agent-assurance@v0.3.0   # this version
+pip install llm-agent-assurance        # or from PyPI (may be one release behind); the command is `agent-assurance`
 agent-assurance demo > report.md       # offline: scans a recorded vulnerable agent, no network
 agent-assurance scan https://your-service/api/chat --field message   # an endpoint you are authorized to test
 ```

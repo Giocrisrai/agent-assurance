@@ -19,7 +19,8 @@
 ## Inicio rápido
 
 ```bash
-pip install llm-agent-assurance             # nombre en PyPI; el comando es `agent-assurance`
+pip install git+https://github.com/Giocrisrai/agent-assurance@v0.3.0   # esta versión
+pip install llm-agent-assurance             # o desde PyPI (puede ir una versión atrás); el comando es `agent-assurance`
 agent-assurance demo --lang es > informe.md # sin red: escanea un agente vulnerable grabado
 agent-assurance scan https://tu-servicio/api/chat --field mensaje --lang es   # un endpoint que tengas autorización para probar
 ```

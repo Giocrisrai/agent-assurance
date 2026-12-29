@@ -4,7 +4,7 @@ name: macOS
 # project as broken. So macOS runs weekly and on demand, apart from the main CI.
 on:
   schedule:
-    - cron: "17 6 * * 1"
+    - cron: "43 5 * * 6" # Saturday: fewer jobs compete for macOS runners
   workflow_dispatch:
 
 permissions:
